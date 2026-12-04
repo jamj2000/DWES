@@ -1652,6 +1652,47 @@ const deleteUser = await prisma.user.delete({
 })
 ```
 
+> [!NOTE]
+>
+> **onDelete: Cascade** vs **onDelete: setNull**
+> 
+> En Prisma, `onDelete: Cascade` elimina también los registros relacionados (hijos) al borrar el registro padre, mientras que `onDelete: SetNull` conserva los registros hijos y pone su clave foránea (Int?) en NULL.
+>
+> Cuándo usar cada uno
+> 
+> - **onDelete: Cascade**: Úsalo cuando el dato hijo no tiene sentido sin el padre (por ejemplo, borrar un usuario y eliminar sus sesiones o borrados de carrito).
+> - **onDelete: SetNull**: Úsalo cuando quieres conservar el registro hijo para historial, métricas o auditoría, pero desconectarlo del padre (por ejemplo, borrar un comercial y dejar el pedido sin comercial asignado).
+>
+> Ejemplo en schema.prisma
+>
+>```prisma
+>model User {
+>  id       Int       @id @default(autoincrement())
+>  posts    Post[]
+>  sessions Session[]
+>}
+>
+>model Post {
+>  id       Int     @id @default(autoincrement())
+>  title    String
+>  // Opcional (Int?) para poder ponerlo a NULL al borrar el User
+>  authorId Int?
+>  author   User?   @relation(fields: [authorId], references: [id], onDelete: SetNull)
+>}
+>
+>model Session {
+>  id     Int  @id @default(autoincrement())
+>  userId Int
+>  user   User @relation(fields: [userId], references: [id], onDelete: Cascade)
+>}
+>```
+>
+>Reglas clave
+>
+> - **SetNull** exige campo opcional: **El campo de clave foránea (authorId Int?) y la relación (User?) deben ser opcionales**; si no, fallará la validación o en tiempo de ejecución.
+> - Por defecto en Prisma: En relaciones opcionales Prisma suele aplicar SetNull por defecto si no indicas onDelete, y en relaciones obligatorias Restrict.
+>
+
 ## 9.2. Otras consultas
 
 ### 9.2.1. count
