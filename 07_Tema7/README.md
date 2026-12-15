@@ -997,7 +997,7 @@ Si el usuario no ha iniciado sesión, lo redirigimos a la página de login y gua
 
 > [!TIP]
 >
-> Es una práctica habitual y recomendada proteger es indicar mediante una [expresión regular](https://nextjs.org/docs/app/api-reference/file-conventions/proxy#matcher) todas las rutas que serán públicas. Todas las que no se incluyan en dicha expresión estarán protegidas. Por ejemplo:
+> Es una práctica habitual y recomendada proteger mediante una [expresión regular](https://nextjs.org/docs/app/api-reference/file-conventions/proxy#matcher) e indicar mediante una expresión negativa todas las rutas que serán públicas. Todas las que NO se incluyan en dicha expresión estarán protegidas por defecto. Por ejemplo:
 > 
 >```js
 > export const config = {
@@ -1019,6 +1019,27 @@ Si el usuario no ha iniciado sesión, lo redirigimos a la página de login y gua
 >   ]
 > }
 >```
+> 
+> **Estructura general de la expresión regular**
+> 
+> La expresión tiene esta estructura:
+> 
+> ```
+> / ( (?! ... ) .* )
+> ```
+> 
+> | Elemento | Significado                                                                     |
+> | -------- | ------------------------------------------------------------------------------- |
+> | /        | La ruta debe comenzar por /.                                                    |
+> | ( ... )  | Grupo de captura.                                                               |
+> | (?!...)  | **Negative lookahead**: comprueba que lo siguiente NO coincida con lo indicado. |
+> | .*       | Cualquier carácter (.), cero o más veces (*).                                   |
+> | $        | El final de la cadena (ruta vacía después de /)                                 |
+> 
+> La parte más importante es (?!...). **Es una aserción negativa.**. Comprueba que, justo después de la posición actual, no aparezca ninguno de los patrones indicados.
+> 
+> IMPORTANTE: no se está comprobando que coincida una ruta completa, sino **que la cadena comience por alguno de esos patrones**.
+
 
 > [!CAUTION]
 >
