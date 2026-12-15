@@ -27,6 +27,7 @@
     - [6.1.1. Google](#611-google)
     - [6.1.2. GitHub](#612-github)
     - [6.1.3. Discord](#613-discord)
+    - [6.1.4. Vinculación de cuentas mediante el campo email](#614-vinculación-de-cuentas-mediante-el-campo-email)
   - [6.2. Email](#62-email)
   - [6.3. Credentials](#63-credentials)
 - [7. Despliegue](#7-despliegue)
@@ -40,6 +41,7 @@
   - [9.3. App para gestionar proyectos de climatización](#93-app-para-gestionar-proyectos-de-climatización)
 - [10. ANEXO: Datos de sesión en el lado cliente](#10-anexo-datos-de-sesión-en-el-lado-cliente)
 - [11. Referencias:](#11-referencias)
+
 
 
 
@@ -76,14 +78,14 @@ npm install next-auth@beta
 Si además trabajamos con el ORM Prisma:
 
 ```sh
-npm install @auth/prisma-adapter
-npm install @prisma/client@6 
-npm install prisma@6 -D 
+npm  install  @auth/prisma-adapter
+npm  install  prisma@7  -D
+npm  install  @prisma/client@7  @prisma/adapter-pg 
 ```
 
 > [!CAUTION]
 >
-> Trabajaremos con la versión 6 de Prisma.
+> Trabajaremos con la versión 7 de Prisma.
 
 
 Si vamos a necesitar cifrar contraseñas:
@@ -425,14 +427,13 @@ model User {
 
 ```prisma
 generator client {
-  provider = "prisma-client-js"
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
 }
 
 datasource db {
   provider = "postgresql"
-  url      = env("DATABASE_URL")
 }
-
 
 model User {
   id            String  @id @default(cuid())
@@ -592,6 +593,44 @@ https://github.com/settings/apps
 https://discord.com/developers/applications
 
 ![oauth discord despliegue](assets/oauth-discord.png)
+
+
+### 6.1.4. Vinculación de cuentas mediante el campo email
+
+En Auth.js, la propiedad `providers` permite configurar los distintos proveedores externos con los que los usuarios pueden autenticarse en nuestra aplicación.
+
+```
+providers: [
+    Google({ allowDangerousEmailAccountLinking: true }),
+    GitHub({ allowDangerousEmailAccountLinking: true }),
+    Discord({ allowDangerousEmailAccountLinking: true }),
+]
+```
+
+**`allowDangerousEmailAccountLinking: true`**
+
+Esta opción permite que Auth.js vincule automáticamente cuentas de diferentes proveedores cuando comparten la misma dirección de correo electrónico.
+
+Sin esta opción, Auth.js aplica restricciones adicionales para evitar vinculaciones automáticas potencialmente inseguras.
+
+**Ejemplo:**
+
+1. Un usuario se registra en nuestra aplicación utilizando Google (`usuario@gmail.com`).
+2. Posteriormente, intenta iniciar sesión utilizando GitHub con esa misma dirección de correo.
+3. Auth.js permite vincular ambas cuentas al mismo usuario, en lugar de crear una cuenta independiente.
+
+**¿Por qué se llama `allowDangerous`?**
+
+Se considera una opción potencialmente peligrosa porque se confía en que los proveedores externos verifican correctamente las direcciones de correo electrónico.
+
+Si un proveedor no verifica adecuadamente el correo, un atacante podría aprovechar esta funcionalidad para vincular una cuenta que no le pertenece.
+
+
+> [!IMPORTANT]
+>
+> Se recomienda habilitar esta opción únicamente cuando confiemos plenamente en los proveedores utilizados y en sus mecanismos de verificación de correo electrónico.
+
+
 
 
 ## 6.2. Email
