@@ -1032,7 +1032,7 @@ Si el usuario no ha iniciado sesión, lo redirigimos a la página de login y gua
 > | -------- | ------------------------------------------------------------------------------- |
 > | /        | La ruta debe comenzar por /.                                                    |
 > | ( ... )  | Grupo de captura.                                                               |
-> | (?!...)  | **Negative lookahead**: comprueba que lo siguiente NO coincida con lo indicado. |
+> | (?!...)  | **Negative lookahead**: comprueba que **lo siguiente NO coincida** con lo indicado. |
 > | .*       | Cualquier carácter (.), cero o más veces (*).                                   |
 > | $        | El final de la cadena (ruta vacía después de /)                                 |
 > 
