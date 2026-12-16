@@ -179,6 +179,54 @@ export const metadata = {
 }
 ```
 
+> [!TIP]
+>
+> En lugar de utilizar un archivo `.json` podemos colocar un archivo **`manifest.js`** dentro de `src/app` y Next.js lo reconocerá automáticamente. En este caso no debes añadir manualmente una referencia al manifiesto en metadata, como hemos hecho anteriormente.
+>
+>```
+>app/
+> ├── layout.js
+> ├── page.js
+> └── manifest.js 
+>```
+>
+> El archivo `manifest.js` puede tener el siguiente contenido:
+> 
+>```js
+> export default function manifest() {
+>    return {
+>        name: "NextJS Cloudinary CRUD",
+>        short_name: "nxcloudinary-crud",
+>        theme_color: "#2e30a1",
+>        background_color: "#3e586f",
+>        display: "standalone",
+>        orientation: "",
+>        scope: "/",
+>        start_url: "/",
+>        lang: "es",
+>        icons: [
+>            {
+>                src: "/pwa/icon-192.png",
+>                sizes: "192x192",
+>                type: "image/png",
+>            },
+>            {
+>                src: "/pwa/icon-512.png",
+>                sizes: "512x512",
+>                type: "image/png",
+>            },
+>        ],
+>    };
+> }
+>```
+>
+> De esta manera Next.js generará automáticamente la referencia al manifiesto en el HTML con el siguiente contenido:
+>
+> ```html
+> <link rel="manifest" href="/manifest.webmanifest" />
+> ```
+
+
 # 4. Instalar / desinstalar PWA
 
 Si abrimos la aplicación con Chrome, nos apareceráen la parte derecha de la barra de direcciones  un icono para instalar la app.
