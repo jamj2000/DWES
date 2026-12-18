@@ -15,6 +15,7 @@
 - [3. Pasos a seguir](#3-pasos-a-seguir)
   - [3.1. Generar manifest.json e iconos](#31-generar-manifestjson-e-iconos)
   - [3.2. Añadir manifest.json al layout principal](#32-añadir-manifestjson-al-layout-principal)
+  - [3.3. Iconos *maskable*](#33-iconos-maskable)
 - [4. Instalar / desinstalar PWA](#4-instalar--desinstalar-pwa)
 - [5. Profundizando en las PWA](#5-profundizando-en-las-pwa)
 - [6. Herramientas para auditoría](#6-herramientas-para-auditoría)
@@ -162,6 +163,7 @@ Por último deberás renombrar las imágenes para que su nombre y ruta coincida 
 
 ![manifest tree](assets/manifest-tree.png)
 
+
 ## 3.2. Añadir manifest.json al layout principal
 
 Indicaremos a nuestra aplicación que haga uso del manifiesto anterior.
@@ -225,6 +227,60 @@ export const metadata = {
 > ```html
 > <link rel="manifest" href="/manifest.webmanifest" />
 > ```
+
+
+## 3.3. Iconos *maskable*
+
+Los **iconos *maskable* para una PWA (Progressive Web App)** son iconos diseñados para adaptarse a distintas formas en Android y otros sistemas operativos: círculo, cuadrado redondeado, gota, etc.
+
+A diferencia de un icono normal, el sistema puede recortar sus bordes para ajustarlo al formato del dispositivo sin cortar el logotipo o elemento principal.
+
+**Cómo debe ser un icono *maskable***
+
+![web.dev](assets/maskable.jpg)
+
+Recomendaciones:
+
+- **Formato:** PNG.
+- **Tamaño recomendado:** 512 × 512 px.
+- **Fondo:** opaco, ocupando todo el lienzo.
+- **Zona segura:** el contenido importante debe quedar dentro del círculo central, aproximadamente el 80 % del lienzo.
+- **Márgenes:** deja espacio suficiente alrededor del logotipo.
+
+**Configuración en manifest.json**
+
+Lo recomendable es mantener dos versiones del icono:
+
+```
+{
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icons/icon-512-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
+```
+
+**Referencias**
+
+- [Maskable.app](https://maskable.app/) permite comprobar cómo se verá el icono con diferentes recortes.
+- [Documentación de Web.dev](https://web.dev/learn/pwa/web-app-manifest?hl=es-419#maskable_icons)
+- [Documentación de MDN](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/How_to/Define_app_icons).
 
 
 # 4. Instalar / desinstalar PWA
